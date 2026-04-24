@@ -1,0 +1,203 @@
+<script lang="ts">
+  import { Call } from '@wailsio/runtime'
+  import { t } from '../../lib/i18n'
+  import VoicemoreLogo from '../VoicemoreLogo.svelte'
+
+  let version = $state('2.1.1')
+  let updateStatus = $state('')
+  let updateColor = $state('')
+  let checking = $state(false)
+
+  const currentYear = new Date().getFullYear().toString()
+
+  async function loadVersion() {
+    try {
+      const v: any = await Call.ByName('voicemore/services.AppService.GetVersion')
+      if (v) version = v
+    } catch {}
+  }
+  loadVersion()
+
+  async function checkUpdate() {
+    checking = true
+    updateStatus = $t('about.checkingUpdate')
+    updateColor = ''
+    try {
+      const info: any = await Call.ByName('voicemore/services.UpdaterService.CheckForUpdate')
+      if (info) {
+        updateStatus = `${$t('update.title')}: v${info.Version}`
+        updateColor = 'blue'
+      } else {
+        updateStatus = $t('about.isLatestVersion')
+        updateColor = 'green'
+      }
+    } catch {
+      updateStatus = $t('about.isLatestVersion')
+      updateColor = 'green'
+    }
+    checking = false
+  }
+</script>
+
+<div class="about">
+  <div class="center-content">
+    <span class="about-mark">
+      <VoicemoreLogo size={80} />
+    </span>
+    <h2 class="app-name">Voicemore</h2>
+    <p class="app-version">v{version}</p>
+
+    <div class="btn-row">
+      <button class="check-btn" onclick={checkUpdate} disabled={checking}>
+        {$t('about.checkUpdate')}
+      </button>
+    </div>
+
+    {#if updateStatus}
+      <p class="update-status" class:green={updateColor === 'green'} class:red={updateColor === 'red'} class:blue={updateColor === 'blue'}>
+        {updateStatus}
+      </p>
+    {/if}
+
+    <div class="privacy">
+      <div class="privacy-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L2.5 3.5V6.5C2.5 9.5 4.5 12 7 13C9.5 12 11.5 9.5 11.5 6.5V3.5L7 1Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M5 7L6.5 8.5L9 5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>{$t('about.privacyOffline')}</span>
+      </div>
+      <div class="privacy-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="3" y="6.5" width="8" height="6" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M5 6.5V4.5C5 3.4 5.9 2.5 7 2.5C8.1 2.5 9 3.4 9 4.5V6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span>{$t('about.privacyNoAccount')}</span>
+      </div>
+      <div class="privacy-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M8 1.5L4.5 7.5H7.5L6.5 12.5L10.5 6.5H7.5L8 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <span>{$t('about.privacyFocused')}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="divider"></div>
+    <p class="copyright">{$t('about.copyright', { year: currentYear })}</p>
+  </div>
+</div>
+
+<style>
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 40px);
+    background: var(--color-bg-grouped-secondary);
+    border-radius: var(--radius-md);
+    position: relative;
+  }
+
+  .center-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -20px;
+  }
+
+  .about-mark :global(img) {
+    border-radius: 18px;
+    box-shadow: 0 4px 16px rgba(0, 122, 255, 0.2);
+  }
+
+  .app-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 16px;
+  }
+
+  .app-version {
+    font-size: var(--font-size-sm);
+    color: var(--color-secondary-label);
+    margin-top: 4px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .check-btn {
+    padding: 7px 24px;
+    background: transparent;
+    border: 1.5px solid var(--color-separator);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-label);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .check-btn:hover {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  .check-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .update-status {
+    margin-top: 10px;
+    font-size: var(--font-size-sm);
+    color: var(--color-secondary-label);
+  }
+
+  .update-status.green { color: var(--color-green); }
+  .update-status.red { color: var(--color-red); }
+  .update-status.blue { color: var(--color-blue); }
+
+  .privacy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 32px;
+  }
+
+  .privacy-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-tertiary-label);
+    font-size: var(--font-size-xs);
+  }
+
+  .privacy-item svg {
+    flex-shrink: 0;
+  }
+
+  .bottom {
+    position: absolute;
+    bottom: 20px;
+    left: 30px;
+    right: 30px;
+    text-align: center;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--color-separator);
+    margin-bottom: 12px;
+  }
+
+  .copyright {
+    font-size: var(--font-size-xs);
+    color: var(--color-tertiary-label);
+  }
+</style>

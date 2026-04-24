@@ -1,0 +1,47 @@
+# Frontend — reinstall with npm ci / npm install; dist rebuilt by Vite
+frontend/node_modules/
+frontend/dist/
+
+# Build release output (compiled binaries, .app, .dmg, .zip, etc.)
+build/release/
+
+# Wails / Go local build output
+bin/
+
+# Task (go-task) checksum cache
+.task/
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.dylib
+*.test
+*.out
+vendor/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+*~
+
+# Env (may contain secrets)
+.env
+.env.local
+.env.*.local
+
+# Logs / scratch
+*.log
+tmp/
+temp/
+
+# Installer packages
+*.dmg
+*.msi
+*.pkg
+
+# Optional: local model drop dir next to repo root
+/models/

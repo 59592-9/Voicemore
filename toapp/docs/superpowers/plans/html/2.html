@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voicemore - Minimalist Floating UI</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-muted: #8e8e93;
+            --btn-black: #000000;
+            --border-radius-large: 36px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 模拟手机容器 */
+        .phone-container {
+            width: 390px;
+            height: 844px;
+            background: linear-gradient(180deg, #e4e7ec 0%, #f7f8f9 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 0 10px #1a1a1a, 0 30px 60px rgba(0,0,0,0.15);
+            border-radius: 48px;
+        }
+
+        /* 悬浮窗卡片 */
+        .floating-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 260px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* 顶部标题栏 */
+        .titlebar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px 8px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #fafafa;
+            user-select: none;
+        }
+
+        .titlebar-logo {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            letter-spacing: 0.2px;
+        }
+
+        .titlebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .titlebar-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: background 0.15s, color 0.15s;
+            padding: 0;
+        }
+
+        .titlebar-btn:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .titlebar-btn.close-btn:hover {
+            background: #ff5f57;
+            color: #fff;
+        }
+
+        .titlebar-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* 主体内容区 */
+        .card-body {
+            padding: 24px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* 提示文字 */
+        .hint-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 文本展示区（录音/处理时显示） */
+        .content-area {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-main);
+            text-align: center;
+            width: 100%;
+            min-height: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .content-area.visible {
+            max-height: 200px;
+            opacity: 1;
+        }
+
+        /* 冗余词汇删除线特效 */
+        .redundant {
+            position: relative;
+            color: var(--text-muted);
+            display: inline-block;
+        }
+        .redundant::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--text-muted);
+            transform: translateY(-50%) scaleX(0);
+            transform-origin: left;
+            animation: strike 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes strike {
+            to { transform: translateY(-50%) scaleX(1); }
+        }
+
+        /* 最终排版结果样式 */
+        .formatted-result {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            width: 100%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            animation: fadeIn 0.5s ease;
+        }
+        .formatted-result div { margin-bottom: 5px; }
+        .formatted-result div:last-child { margin-bottom: 0; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 麦克风主按钮 */
+        .control-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            background: var(--btn-black);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            color: #fff;
+            flex-shrink: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .control-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* 录音状态下的按钮拉伸 */
+        .control-btn.recording {
+            width: 120px;
+            background: #1a1a1a;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.28);
+        }
+
+        /* 动态波形 */
+        .waveform {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            height: 26px;
+        }
+
+        .recording .waveform {
+            display: flex;
+        }
+
+        .bar {
+            width: 3px;
+            background: #fff;
+            border-radius: 2px;
+            animation: wave 0.8s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+
+        /* SVG 图标通用样式 */
+        .btn-icon {
+            width: 24px;
+            height: 24px;
+            stroke: #fff;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .recording .default-icon {
+            display: none;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 退出按钮 */
+        .exit-btn {
+            width: 100%;
+            height: 40px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            letter-spacing: 0.5px;
+        }
+
+        .exit-btn:hover {
+            background: #ececec;
+            color: #222;
+        }
+
+        .exit-btn:active {
+            background: #e0e0e0;
+        }
+
+        /* 状态标签（小字提示） */
+        .status-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            text-align: center;
+            min-height: 14px;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <!-- 悬浮窗 -->
+    <div class="floating-card" id="card">
+
+        <!-- 顶部标题栏 -->
+        <div class="titlebar">
+            <span class="titlebar-logo">voicemore</span>
+            <div class="titlebar-actions">
+                <!-- 设置图标 -->
+                <button class="titlebar-btn" title="设置">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+                <!-- 最小化图标 -->
+                <button class="titlebar-btn" title="最小化">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+                <!-- 关闭图标 -->
+                <button class="titlebar-btn close-btn" title="关闭">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 主体内容 -->
+        <div class="card-body">
+            <!-- 提示文字 -->
+            <div class="hint-text" id="hintText">按住 说话</div>
+
+            <!-- 状态标签 -->
+            <div class="status-label" id="statusLabel"></div>
+
+            <!-- 文本展示区（录音/处理时显示） -->
+            <div class="content-area" id="content"></div>
+
+            <!-- 麦克风按钮 -->
+            <button class="control-btn" id="mainBtn">
+                <svg class="btn-icon default-icon" viewBox="0 0 24 24">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="22"></line>
+                </svg>
+                <div class="waveform" id="waveform"></div>
+            </button>
+
+            <!-- 退出按钮 -->
+            <button class="exit-btn" id="exitBtn">退出</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const btn = document.getElementById('mainBtn');
+    const content = document.getElementById('content');
+    const hintText = document.getElementById('hintText');
+    const statusLabel = document.getElementById('statusLabel');
+
+    // 状态机：0=空闲, 1=录音中, 2=处理中, 3=完成排版
+    let state = 0;
+    let processingTimer = null;
+
+    // 初始化动态波形条
+    const initWaveform = () => {
+        const wf = document.getElementById('waveform');
+        if (!wf) return;
+        wf.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+            let bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.animationDelay = (Math.random() * 0.5) + 's';
+            wf.appendChild(bar);
+        }
+    };
+    initWaveform();
+
+    // 通用重置到空闲状态（任意 state 均可调用）
+    const resetToIdle = () => {
+        if (processingTimer) { clearTimeout(processingTimer); processingTimer = null; }
+        state = 0;
+        btn.classList.remove('recording');
+        btn.innerHTML = `
+            <svg class="btn-icon default-icon" viewBox="0 0 24 24">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+            </svg>
+            <div class="waveform" id="waveform"></div>
+        `;
+        initWaveform();
+        hintText.textContent = '按住 说话';
+        statusLabel.textContent = '';
+        content.innerHTML = '';
+        content.classList.remove('visible');
+    };
+
+    // 开始录音（按下）
+    const startRecording = () => {
+        if (state === 1) return;
+        // 处理中或完成时，按下直接重置
+        if (state === 2 || state === 3) {
+            resetToIdle();
+            return;
+        }
+        state = 1;
+        btn.classList.add('recording');
+        hintText.textContent = '松开 停止';
+        statusLabel.textContent = 'LISTENING...';
+        content.innerHTML = '<span style="color:var(--text-muted)">正在聆听，请自由表达...</span>';
+        content.classList.add('visible');
+    };
+
+    // 停止录音（松开）
+    const stopRecording = () => {
+        if (state !== 1) return;
+        state = 2;
+        btn.classList.remove('recording');
+
+        // 变成 Loading 图标
+        btn.innerHTML = `<svg class="btn-icon" style="animation: spin 1s linear infinite" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
+
+        hintText.textContent = '处理中...';
+        statusLabel.textContent = 'REMOVING FILLERS';
+
+        content.innerHTML = `
+            我想说，<span class="redundant" style="animation-delay: 0.2s">那个</span>，
+            <span class="redundant" style="animation-delay: 0.8s">呃</span>，明天下午三点开会，
+            <span class="redundant" style="animation-delay: 1.4s">然后</span>，
+            <span class="redundant" style="animation-delay: 2.0s">嗯</span>，记得带上PPT。
+        `;
+        content.classList.add('visible');
+
+        processingTimer = setTimeout(() => {
+            state = 3;
+
+            btn.innerHTML = `<svg class="btn-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+            hintText.textContent = '完成';
+            statusLabel.textContent = 'AUTO-FORMATTED';
+            content.innerHTML = `
+                <div class="formatted-result">
+                    <div><strong>📌 会议安排</strong></div>
+                    <div>• 时间：明天下午 15:00</div>
+                    <div>• 事项：携带 PPT 材料</div>
+                </div>
+            `;
+        }, 3500);
+    };
+
+    // 重置到初始状态（兼容旧调用）
+    const resetState = () => resetToIdle();
+
+    // 鼠标事件（PC端）
+    btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        if (state === 3) {
+            resetState();
+        } else {
+            startRecording();
+        }
+    });
+
+    btn.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        stopRecording();
+    });
+
+    btn.addEventListener('mouseleave', () => {
+        if (state === 1) stopRecording();
+    });
+
+    // 触摸事件（移动端）
+    btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (state === 3) {
+            resetState();
+        } else {
+            startRecording();
+        }
+    });
+
+    btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        stopRecording();
+    });
+
+    btn.addEventListener('touchcancel', (e) => {
+        e.preventDefault();
+        if (state === 1) stopRecording();
+    });
+
+    // 退出按钮
+    document.getElementById('exitBtn').addEventListener('click', () => {
+        resetToIdle();
+        // 实际应用中可调用 window.close() 或通知后端
+    });
+</script>
+</body>
+</html>

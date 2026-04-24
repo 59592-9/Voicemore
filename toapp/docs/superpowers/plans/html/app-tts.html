@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voicemore App - 语音引擎设置</title>
+<style>
+:root {
+  --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;
+  --label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.21);--bg:#f2f2f7;--card:#fff;
+  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff);background:#b8b8c0;display:flex;justify-content:center;
+  align-items:flex-start;min-height:100vh;padding:40px 20px;gap:28px;flex-wrap:wrap}
+
+.pw{display:flex;flex-direction:column;align-items:center}
+.pl{margin-top:12px;font-size:13px;font-weight:600;color:#444;letter-spacing:.3px}
+
+.phone{width:390px;height:844px;background:var(--bg);border-radius:54px;
+  box-shadow:0 0 0 11px #1c1c1e,0 40px 80px rgba(0,0,0,.3);
+  position:relative;overflow:hidden;flex-shrink:0}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:126px;height:34px;background:#1c1c1e;border-radius:0 0 20px 20px;z-index:100}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* 状态栏 */
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 28px 8px;flex-shrink:0}
+.sb-t{font-size:15px;font-weight:600;color:var(--label)}
+.sb-i{display:flex;align-items:center;gap:6px}
+.sb-i svg{fill:var(--label)}
+
+/* 内容区 */
+.pc{flex:1;overflow-y:auto;overflow-x:hidden}
+.pc::-webkit-scrollbar{display:none}
+
+/* 大标题 */
+.nh{padding:8px 20px 12px}
+.nh h1{font-size:34px;font-weight:700;color:var(--label);letter-spacing:-.5px}
+
+/* Tab Bar */
+.tb{height:83px;background:rgba(242,242,247,.94);backdrop-filter:blur(20px);
+  border-top:1px solid var(--sep);display:flex;align-items:flex-start;padding-top:8px;flex-shrink:0;z-index: 10;}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:none;background:transparent;padding:4px 0;cursor:pointer}
+.ti svg{width:24px;height:24px;color:var(--label3)}
+.ti span{font-size:10px;font-weight:500;color:var(--label3);white-space:nowrap;}
+.ti.on svg{color:var(--blue)}.ti.on span{color:var(--blue)}
+
+/* 卡片列表通用 */
+.sg{margin:0 20px 18px}
+.sl{font-size:13px;font-weight:600;color:var(--label2);text-transform:uppercase;
+  letter-spacing:.5px;padding:0 4px;margin-bottom:6px; margin-top: 24px;}
+.sc{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;min-height:44px}
+.row+.row{border-top:1px solid var(--sep)}
+.rl{display:flex;flex-direction:column;gap:2px}
+.rt{font-size:15px;color:var(--label)}
+.rd{font-size:11px;color:var(--label3)}
+
+/* 选中勾号 */
+.chk{width:20px;height:20px;color:var(--blue);stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* 分段控制器 (Segmented Control) */
+.seg-ctrl { display: flex; background: rgba(118,118,128,0.12); border-radius: 8px; padding: 2px; margin-top: 8px;}
+.seg-item { flex: 1; text-align: center; font-size: 13px; font-weight: 600; padding: 6px 0; border-radius: 6px; color: var(--label); cursor: pointer; transition: all 0.2s;}
+.seg-item.on { background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04); }
+
+/* 输入框 */
+.ios-input { width: 100%; border: none; background: transparent; padding: 0; font-size: 15px; color: var(--blue); font-family: inherit; outline: none; margin-top: 4px; letter-spacing: -0.2px;}
+.ios-input::placeholder { color: var(--label3); }
+
+/* 可点击项 */
+.clickable:active { background: #e5e5ea; }
+.btn-text { color: var(--blue); font-weight: 600; font-size: 16px; width: 100%; text-align: center; }
+
+</style>
+</head>
+<body>
+
+<div class="pw">
+<div class="phone"><div class="screen">
+  <div class="sb">
+    <span class="sb-t">9:41</span>
+    <div class="sb-i">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 5.5C9.7 5.5 11.2 6.2 12.3 7.4L13.6 6.1C12.1 4.5 10.2 3.5 8 3.5C5.8 3.5 3.9 4.5 2.4 6.1L3.7 7.4C4.8 6.2 6.3 5.5 8 5.5Z"/><circle cx="8" cy="10" r="1.5"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" stroke-opacity="0.35" fill="none"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/></svg>
+    </div>
+  </div>
+  
+  <div class="pc">
+    <div class="nh"><h1>语音引擎</h1></div>
+    
+    <div class="sg" style="margin-top: 0;">
+      <div class="sl">选择识别引擎</div>
+      <div class="sc">
+        <div class="row clickable">
+          <span class="rt">本地 SenseVoice</span>
+        </div>
+        <div class="row clickable">
+          <span class="rt">阿里百炼</span>
+        </div>
+        <div class="row clickable">
+          <span class="rt">字节火山</span>
+        </div>
+        <div class="row clickable">
+          <span class="rt">麟动语音</span>
+          <svg class="chk" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+    </div>
+    
+    <div class="sg">
+      <div class="sl">麟动语音配置</div>
+      <div class="sc">
+        
+        <div class="row" style="display:block; padding-bottom: 16px;">
+          <span class="rt">识别模型</span>
+          <div class="seg-ctrl">
+            <div class="seg-item on">Paraformer 架构</div>
+            <div class="seg-item">Qwen3-ASR 架构</div>
+          </div>
+        </div>
+        
+        <div class="row" style="display:block; padding-bottom: 16px;">
+          <span class="rt">API 地址</span>
+          <input type="text" class="ios-input" value="http://124.70.98.246:8108/yuque/v1/wave/asr" placeholder="请输入 API 地址">
+        </div>
+        
+      </div>
+    </div>
+
+    <div class="sg">
+      <div class="sc">
+        <div class="row clickable" style="justify-content: center; padding: 16px;">
+          <span class="btn-text">测试连接</span>
+        </div>
+      </div>
+    </div>
+    
+    <div style="height:40px"></div>
+  </div>
+  
+  <div class="tb">
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>首页</span>
+    </button>
+    
+    <button class="ti on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+      <span>语音引擎</span>
+    </button>
+    
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="20" x2="18" y2="20"/>
+        <polyline points="7 5 12 16 17 5"/>
+        <line x1="9" y1="11" x2="15" y2="11"/>
+      </svg>
+      <span>文本纠正</span>
+    </button>
+    
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>历史</span>
+    </button>
+    
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      <span>关于</span>
+    </button>
+  </div>
+</div></div>
+<div class="pl">语音引擎 · 设置</div>
+</div>
+
+</body>
+</html>

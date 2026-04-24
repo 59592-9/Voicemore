@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voicemore App - 关于页原型</title>
+<style>
+:root {
+  --blue:#007aff;--green:#34c759;--red:#ff3b30;--orange:#ff9500;
+  --label:#000;--label2:rgba(60,60,67,.6);--label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.21);--bg:#f2f2f7;--card:#fff;
+  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff);background:#b8b8c0;display:flex;justify-content:center;
+  align-items:flex-start;min-height:100vh;padding:40px 20px;gap:28px;flex-wrap:wrap}
+
+.pw{display:flex;flex-direction:column;align-items:center}
+.pl{margin-top:12px;font-size:13px;font-weight:600;color:#444;letter-spacing:.3px}
+
+.phone{width:390px;height:844px;background:var(--bg);border-radius:54px;
+  box-shadow:0 0 0 11px #1c1c1e,0 40px 80px rgba(0,0,0,.3);
+  position:relative;overflow:hidden;flex-shrink:0}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:126px;height:34px;background:#1c1c1e;border-radius:0 0 20px 20px;z-index:100}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 28px 8px;flex-shrink:0}
+.sb-t{font-size:15px;font-weight:600;color:var(--label)}
+.sb-i{display:flex;align-items:center;gap:6px}
+.sb-i svg{fill:var(--label)}
+
+.pc{flex:1;overflow-y:auto;overflow-x:hidden}
+.pc::-webkit-scrollbar{display:none}
+
+.tb{height:83px;background:rgba(242,242,247,.94);backdrop-filter:blur(20px);
+  border-top:1px solid var(--sep);display:flex;align-items:flex-start;padding-top:8px;flex-shrink:0}
+.ti{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  border:none;background:transparent;padding:4px 0;cursor:pointer}
+.ti svg{width:24px;height:24px;color:var(--label3)}
+.ti span{font-size:10px;font-weight:500;color:var(--label3);white-space:nowrap;}
+.ti.on svg{color:var(--blue)}.ti.on span{color:var(--blue)}
+
+/* 卡片 */
+.sg{margin:0 20px 16px}
+.sl{font-size:11px;font-weight:600;color:var(--label2);text-transform:uppercase;
+  letter-spacing:.5px;padding:0 4px;margin-bottom:6px}
+.sc{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;min-height:44px}
+.row+.row{border-top:1px solid var(--sep)}
+.rt{font-size:15px;color:var(--label)}
+.rv{font-size:13px;color:var(--label2);display:flex;align-items:center;gap:4px}
+.arr{width:8px;height:13px;stroke:var(--label3);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* 关于英雄区 */
+.ah{display:flex;flex-direction:column;align-items:center;padding:32px 20px 24px}
+.aicon{width:80px;height:80px;border-radius:20px;
+  background:linear-gradient(135deg,#007aff 0%,#5856d6 100%);
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+  box-shadow:0 8px 24px rgba(0,122,255,.3)}
+.aicon svg{width:42px;height:42px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.aname{font-size:22px;font-weight:700;color:var(--label);margin-bottom:4px}
+.aver{font-size:13px;color:var(--label2);margin-bottom:6px}
+.acopy{font-size:12px;color:var(--label3)}
+
+/* 隐私徽章 */
+.pl-list{width:100%;padding:0 20px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.pi{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-radius:10px}
+.picon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.picon.g{background:rgba(52,199,89,.12)}.picon.b{background:rgba(0,122,255,.12)}.picon.p{background:rgba(88,86,214,.12)}
+.picon svg{width:16px;height:16px;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.picon.g svg{stroke:var(--green)}.picon.b svg{stroke:var(--blue)}.picon.p svg{stroke:#5856d6}
+.ptxt{font-size:13px;font-weight:500;color:var(--label)}
+
+/* 更新按钮 */
+.update-btn{display:flex;align-items:center;justify-content:center;
+  margin:0 20px 16px;padding:14px;background:var(--card);border-radius:12px;
+  border:none;cursor:pointer;font-size:15px;font-weight:500;color:var(--blue);width:calc(100% - 40px)}
+
+/* 状态点 */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot.g{background:var(--green)}.dot.o{background:var(--orange)}
+</style>
+</head>
+<body>
+
+<div class="pw">
+<div class="phone"><div class="screen">
+  <div class="sb">
+    <span class="sb-t">9:41</span>
+    <div class="sb-i">
+      <svg width="17" height="12" viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="1"/><rect x="4.5" y="2" width="3" height="10" rx="1"/><rect x="9" y="0" width="3" height="12" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 5.5C9.7 5.5 11.2 6.2 12.3 7.4L13.6 6.1C12.1 4.5 10.2 3.5 8 3.5C5.8 3.5 3.9 4.5 2.4 6.1L3.7 7.4C4.8 6.2 6.3 5.5 8 5.5Z"/><circle cx="8" cy="10" r="1.5"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="currentColor" stroke-opacity="0.35" fill="none"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/></svg>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="ah">
+      <div class="aicon">
+        <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      </div>
+      <div class="aname">灵动语音</div>
+      <div class="aver">版本 1.0.0</div>
+      <div class="acopy">© 2025 麟动科技</div>
+    </div>
+
+    <div class="pl-list">
+      <div class="pi">
+        <div class="picon g"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <span class="ptxt">完全离线 · 语音数据不离开设备</span>
+      </div>
+      <div class="pi">
+        <div class="picon b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <span class="ptxt">无需注册 · 无需联网</span>
+      </div>
+      <div class="pi">
+        <div class="picon p"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <span class="ptxt">轻量高效 · 专注语音输入</span>
+      </div>
+    </div>
+
+    <div class="sg">
+      <div class="sl">推理引擎</div>
+      <div class="sc">
+        <div class="row">
+          <span class="rt">识别引擎</span>
+          <div class="rv"><span class="dot g"></span>本地 SenseVoice</div>
+        </div>
+        <div class="row">
+          <span class="rt">硬件加速</span>
+          <div class="rv">Apple Neural Engine</div>
+        </div>
+        <div class="row">
+          <span class="rt">文本纠正</span>
+          <div class="rv"><span class="dot o"></span>未启用</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg">
+      <div class="sl">更多</div>
+      <div class="sc">
+        <div class="row">
+          <span class="rt">用户协议</span>
+          <div class="rv"><svg class="arr" viewBox="0 0 8 13"><path d="M1 1l6 5.5L1 12"/></svg></div>
+        </div>
+        <div class="row">
+          <span class="rt">隐私政策</span>
+          <div class="rv"><svg class="arr" viewBox="0 0 8 13"><path d="M1 1l6 5.5L1 12"/></svg></div>
+        </div>
+        <div class="row">
+          <span class="rt">开源许可</span>
+          <div class="rv"><svg class="arr" viewBox="0 0 8 13"><path d="M1 1l6 5.5L1 12"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="update-btn">检查更新</button>
+
+    <div style="height:20px"></div>
+  </div>
+  
+  <div class="tb">
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+      <span>语音引擎</span>
+    </button>
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="20" x2="18" y2="20"/>
+        <polyline points="7 5 12 16 17 5"/>
+        <line x1="9" y1="11" x2="15" y2="11"/>
+      </svg>
+      <span>文本纠正</span>
+    </button>
+    <button class="ti">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="ti on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      <span>关于</span>
+    </button>
+  </div>
+</div></div>
+<div class="pl">关于</div>
+</div>
+
+</body>
+</html>

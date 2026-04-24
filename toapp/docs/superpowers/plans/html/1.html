@@ -1,0 +1,287 @@
+from ds_python_interpreter import ds_python_interpreter
+
+html_content = """
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voicemore UI Prototype</title>
+    <style>
+        :root {
+            --primary-purple: #6750A4;
+            --on-primary: #FFFFFF;
+            --surface: #FFFBFE;
+            --error-red: #B00020;
+            --container-purple: #EADDFF;
+            --text-main: #1C1B1F;
+            --text-secondary: #49454F;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* 模拟手机容器 */
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background-color: var(--surface);
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部导航栏 */
+        .top-app-bar {
+            padding: 48px 16px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .icon-btn {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* 录音状态指示 */
+        .status-bar {
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--error-red);
+            font-weight: 500;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--error-red);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 引擎选择器 */
+        .engine-selector {
+            margin: 20px auto;
+            background-color: var(--container-purple);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #21005D;
+            cursor: pointer;
+        }
+
+        /* 波形显示区 */
+        .waveform-container {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            height: 200px;
+        }
+
+        .bar {
+            width: 4px;
+            background: linear-gradient(to top, #6750A4, #9C27B0);
+            border-radius: 2px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { height: 20px; }
+            50% { height: 80px; }
+        }
+
+        /* 底部操作区 */
+        .controls {
+            padding-bottom: 60px;
+            text-align: center;
+        }
+
+        .record-btn-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+        }
+
+        .record-btn {
+            width: 100%;
+            height: 100%;
+            background-color: var(--error-red);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(176, 0, 32, 0.3);
+            border: none;
+            cursor: pointer;
+            z-index: 2;
+            position: relative;
+        }
+
+        .stop-icon {
+            width: 32px;
+            height: 32px;
+            background-color: white;
+            border-radius: 4px;
+        }
+
+        .btn-pulse-ring {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: 2px solid var(--error-red);
+            border-radius: 50%;
+            animation: ring-pulse 2s infinite;
+            z-index: 1;
+        }
+
+        @keyframes ring-pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .hint-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* 底部导航 */
+        .nav-bar {
+            height: 80px;
+            background-color: #F3EDF7;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .nav-item.active {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .nav-icon-bg {
+            padding: 4px 20px;
+            border-radius: 16px;
+        }
+
+        .active .nav-icon-bg {
+            background-color: var(--container-purple);
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div class="top-app-bar">
+        <div class="icon-btn">☰</div>
+        <div class="title">Voicemore</div>
+        <div class="icon-btn">⚙️</div>
+    </div>
+
+    <div class="status-bar">
+        <div class="pulse-dot"></div>
+        <span>录音中...</span>
+    </div>
+
+    <div class="engine-selector">
+        阿里百炼 ▼
+    </div>
+
+    <div class="waveform-container" id="waveform">
+        </div>
+
+    <div class="controls">
+        <div class="record-btn-container">
+            <div class="btn-pulse-ring"></div>
+            <button class="record-btn">
+                <div class="stop-icon"></div>
+            </button>
+        </div>
+        <p class="hint-text">松开停止录音</p>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active">
+            <div class="nav-icon-bg">🏠</div>
+            <span>主页</span>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon-bg">📋</div>
+            <span>历史记录</span>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon-bg">👤</div>
+            <span>设置</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const waveform = document.getElementById('waveform');
+    const barCount = 25;
+    
+    for (let i = 0; i < barCount; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        // 随机延迟和时长让动画看起来更真实
+        const duration = 0.5 + Math.random() * 1;
+        const delay = Math.random() * 2;
+        bar.style.animationDuration = `${duration}s`;
+        bar.style.animationDelay = `${delay}s`;
+        waveform.appendChild(bar);
+    }
+</script>
+
+</body>
+</html>
+"""
+
+with open("voicemore_recording_prototype.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
