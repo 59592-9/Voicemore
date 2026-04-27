@@ -17,10 +17,10 @@ class AppConfig {
   static const String apiRecognize = '/yuque/v1/wave/asr';
   static const String apiHealth = '/api/v1/health';
 
-  // LLM 纠错默认配置
+  // LLM 纠错默认配置（麟动语音纠正模型）
   static const String defaultCorrectionEndpoint =
-      'https://dashscope.aliyuncs.com/compatible-mode/v1';
-  static const String defaultCorrectionModel = 'qwen-plus';
+      'http://124.70.98.246:30015/v1';
+  static const String defaultCorrectionModel = 'qwen3-4b-correct';
 
   // Supported languages
   static const List<Map<String, String>> supportedLanguages = [

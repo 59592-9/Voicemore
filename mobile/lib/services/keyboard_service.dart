@@ -42,10 +42,22 @@ class KeyboardService extends ChangeNotifier {
     _language = prefs.getString(AppConfig.keyLanguage) ?? 'auto';
     _correctionEnabled = prefs.getBool(AppConfig.keyCorrectionEnabled) ?? false;
     _correctionApiKey = prefs.getString(AppConfig.keyCorrectionApiKey) ?? '';
-    _correctionEndpoint = prefs.getString(AppConfig.keyCorrectionEndpoint) ??
-        AppConfig.defaultCorrectionEndpoint;
-    _correctionModel =
-        prefs.getString(AppConfig.keyCorrectionModel) ?? AppConfig.defaultCorrectionModel;
+    // 自动迁移：如果保存的是旧的阿里云默认地址，重置为麟动语音纠正模型
+    final savedEndpoint = prefs.getString(AppConfig.keyCorrectionEndpoint);
+    if (savedEndpoint == null ||
+        savedEndpoint == 'https://dashscope.aliyuncs.com/compatible-mode/v1') {
+      _correctionEndpoint = AppConfig.defaultCorrectionEndpoint;
+      await prefs.setString(AppConfig.keyCorrectionEndpoint, AppConfig.defaultCorrectionEndpoint);
+    } else {
+      _correctionEndpoint = savedEndpoint;
+    }
+    final savedModel = prefs.getString(AppConfig.keyCorrectionModel);
+    if (savedModel == null || savedModel == 'qwen-plus') {
+      _correctionModel = AppConfig.defaultCorrectionModel;
+      await prefs.setString(AppConfig.keyCorrectionModel, AppConfig.defaultCorrectionModel);
+    } else {
+      _correctionModel = savedModel;
+    }
     await checkKeyboardEnabled();
     notifyListeners();
   }

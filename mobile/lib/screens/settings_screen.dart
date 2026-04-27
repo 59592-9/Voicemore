@@ -136,13 +136,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           if (kbService.correctionEnabled) ...[
             const SizedBox(height: 12),
 
-            // API Key
+            // API Key（可选）
             TextField(
               controller: _apiKeyController,
               obscureText: _obscureApiKey,
               decoration: InputDecoration(
-                labelText: 'API Key',
-                hintText: 'sk-...',
+                labelText: 'API Key（可选）',
+                hintText: '无需鉴权的服务可留空',
                 border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.key),
                 suffixIcon: IconButton(
@@ -184,10 +184,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Wrap(
               spacing: 8,
               children: [
+                'qwen3-4b-correct',
                 'qwen-plus',
                 'qwen-turbo',
                 'qwen-max',
-                'gpt-4o-mini',
               ].map((m) => ActionChip(
                     label: Text(m),
                     onPressed: () {
@@ -219,10 +219,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
+                      '• 麟动语音纠正: http://124.70.98.246:30015/v1\n'
+                      '  模型: qwen3-4b-correct（无需 API Key）\n'
                       '• 阿里云百炼: dashscope.aliyuncs.com/compatible-mode/v1\n'
-                      '• 需要在阿里云控制台申请 API Key\n'
-                      '• 文本 < 5 字时自动跳过纠错\n'
-                      '• 纠错超时 5 秒后使用原始识别结果',
+                      '  需要填写 API Key\n'
+                      '• 文本 < 5 字时自动跳过纠错',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

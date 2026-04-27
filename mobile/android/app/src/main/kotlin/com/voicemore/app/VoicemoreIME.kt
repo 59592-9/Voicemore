@@ -41,8 +41,8 @@ class VoicemoreIME : InputMethodService() {
         private const val KEY_CORRECTION_MODEL = "flutter.correction_model"
         private const val DEFAULT_SERVER_URL = "http://124.70.98.246:8108"
         private const val API_PATH = "/yuque/v1/wave/asr"
-        private const val DEFAULT_CORRECTION_ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-        private const val DEFAULT_CORRECTION_MODEL = "qwen-plus"
+        private const val DEFAULT_CORRECTION_ENDPOINT = "http://124.70.98.246:30015/v1"
+        private const val DEFAULT_CORRECTION_MODEL = "qwen3-4b-correct"
         private const val CORRECTION_SYSTEM_PROMPT =
             "将ASR识别文本书面化：删除语气词（呃嗯啊等）和填充词，修正口语重复，输出规范书面文字，保持原意和语序不变。原文已是书面体则直接返回。"
         private const val BAR_COUNT = 6
@@ -375,18 +375,31 @@ class VoicemoreIME : InputMethodService() {
      * Content-Type: application/json
      * Authorization: Bearer <API_KEY>
      */
+    /**
+     * 调用 OpenAI 兼容接口进行文本纠错
+     * 参考: toapp/docs/api-integration-guide.md § 5
+     *
+     * 触发条件：endpoint 和 model 均不为空，文本长度 >= 5
+     * API Key 可选（无需鉴权的服务留空）
+     * 超时：3 秒（参考文档 § 5.1 timeoutMs: 3000）
+     * 包含 extra_body.enable_thinking: false 防止思维链输出
+     */
     private fun correctText(text: String): String? {
         val apiKey = getCorrectionApiKey()
-        if (apiKey.isEmpty()) {
-            android.util.Log.w("VoicemoreIME", "Correction API key not set, skipping")
+        val endpoint = getCorrectionEndpoint()
+        val model = getCorrectionModel()
+
+        // 触发条件：endpoint 和 model 均不为空
+        if (endpoint.isEmpty() || model.isEmpty()) {
+            android.util.Log.w("VoicemoreIME", "Correction endpoint/model not set, skipping")
             return null
         }
 
         return try {
-            val endpoint = getCorrectionEndpoint()
-            val model = getCorrectionModel()
-            val url = "$endpoint/chat/completions"
+            val url = if (endpoint.endsWith("/chat/completions")) endpoint
+                      else "$endpoint/chat/completions"
 
+            // 按文档 § 5.3 构建请求体，包含 extra_body.enable_thinking: false
             val payload = JSONObject().apply {
                 put("model", model)
                 put("messages", JSONArray().apply {
@@ -401,23 +414,31 @@ class VoicemoreIME : InputMethodService() {
                 })
                 put("temperature", 0.7)
                 put("top_p", 0.8)
+                // 禁用思维链，避免 <think> 标签污染输出
+                put("extra_body", JSONObject().apply {
+                    put("enable_thinking", false)
+                })
             }
 
             val requestBody = payload.toString()
                 .toRequestBody("application/json; charset=utf-8".toMediaType())
 
+            // 超时 3 秒（文档 § 5.1 timeoutMs: 3000）
             val correctionClient = OkHttpClient.Builder()
-                .connectTimeout(5, TimeUnit.SECONDS)
-                .readTimeout(5, TimeUnit.SECONDS)
-                .writeTimeout(5, TimeUnit.SECONDS)
+                .connectTimeout(3, TimeUnit.SECONDS)
+                .readTimeout(3, TimeUnit.SECONDS)
+                .writeTimeout(3, TimeUnit.SECONDS)
                 .build()
 
-            val request = Request.Builder()
+            // API Key 可选：有则发送 Authorization 头，无则不发送
+            val requestBuilder = Request.Builder()
                 .url(url)
                 .post(requestBody)
-                .header("Authorization", "Bearer $apiKey")
                 .header("Accept", "application/json")
-                .build()
+            if (apiKey.isNotEmpty()) {
+                requestBuilder.header("Authorization", "Bearer $apiKey")
+            }
+            val request = requestBuilder.build()
 
             val response = correctionClient.newCall(request).execute()
             val body = response.body?.string() ?: ""
